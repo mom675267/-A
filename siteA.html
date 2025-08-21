@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Website A</title>
+</head>
+<body>
+  <h2>Website A</h2>
+  <p id="balance">Balance: 0.00 USD</p>
+
+  <input type="number" id="amount" placeholder="Enter amount (USD)">
+  <button onclick="sendToB()">បញ្ជូនទៅ Website B</button>
+
+  <h3>ប្រវត្តិប្រតិបត្តិការ</h3>
+  <ul id="history"></ul>
+
+  <script>
+    // ✅ Load balance from localStorage
+    let balance = parseFloat(localStorage.getItem("balance")) || 0;
+    document.getElementById("balance").innerText = "Balance: " + balance.toFixed(2) + " USD";
+
+    // ✅ Load history
+    let history = JSON.parse(localStorage.getItem("history")) || [];
+    function renderHistory() {
+      let list = document.getElementById("history");
+      list.innerHTML = "";
+      history.forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+    }
+    renderHistory();
+
+    // ✅ Handle approval from siteB
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("approved") === "1") {
+      let amt = parseFloat(params.get("amount"));
+      if (!isNaN(amt)) {
+        balance += amt;
+        localStorage.setItem("balance", balance);
+        document.getElementById("balance").innerText = "Balance: " + balance.toFixed(2) + " USD";
+
+        history.push("Received " + amt.toFixed(2) + " USD");
+        localStorage.setItem("history", JSON.stringify(history));
+        renderHistory();
+      }
+    }
+
+    // ✅ Send to B
+    function sendToB() {
+      let amt = document.getElementById("amount").value;
+      if (!amt || amt <= 0) {
+        alert("Enter a valid amount");
+        return;
+      }
+      // 👉 ត្រូវប្តូរលីងនេះទៅ URL ពិតប្រាកដនៃ siteB.html នៅក្នុង GitHub Pages
+      let siteB = "https://username.github.io/repo-name/siteB.html";
+      window.location.href = siteB + "?amount=" + amt;
+    }
+  </script>
+</body>
+</html>
